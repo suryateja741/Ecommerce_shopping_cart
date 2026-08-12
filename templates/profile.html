@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile | GlowCart{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+
+        <!-- Profile Header -->
+        <div class="card border-0 shadow-sm rounded-4 p-5 mb-4" style="background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); color: white;">
+            <div class="d-flex align-items-center gap-4">
+                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                    style="width: 90px; height: 90px; background: rgba(255,255,255,0.2); font-size: 2.5rem;">
+                    <i class="fa-regular fa-circle-user"></i>
+                </div>
+                <div>
+                    <h2 class="fw-bold mb-1 text-white">{{ current_user.username }}</h2>
+                    <p class="mb-0" style="color: rgba(255,255,255,0.8);">
+                        <i class="fa-solid fa-envelope me-2"></i>{{ current_user.email }}
+                    </p>
+                    <span class="badge mt-2 px-3 py-1 rounded-pill"
+                        style="background: rgba(255,255,255,0.2); font-size:0.8rem;">
+                        {% if current_user.role == 'admin' %}
+                            <i class="fa-solid fa-shield-halved me-1"></i>Administrator
+                        {% else %}
+                            <i class="fa-solid fa-user-check me-1"></i>Verified Customer
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Account Info -->
+            <div class="col-md-7">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                    <h5 class="fw-bold mb-4">
+                        <i class="fa-solid fa-user-pen me-2 text-primary"></i>Account Information
+                    </h5>
+                    <form method="POST" action="{{ url_for('main.profile') }}" class="needs-spinner">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Username</label>
+                            <input type="text" class="form-control rounded-3 py-2 bg-light" value="{{ current_user.username }}" readonly>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Email Address</label>
+                            <input type="email" class="form-control rounded-3 py-2 bg-light" value="{{ current_user.email }}" readonly>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="phone_input" class="form-label fw-semibold">Phone Number</label>
+                            <input type="tel" id="phone_input" name="phone" class="form-control rounded-3 py-2"
+                                placeholder="Enter your phone number" value="{{ current_user.phone or '' }}">
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="address_input" class="form-label fw-semibold">Default Shipping Address</label>
+                            <textarea id="address_input" name="address" rows="3" class="form-control rounded-3 py-2"
+                                placeholder="Enter your shipping address">{{ current_user.address or '' }}</textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary rounded-3 px-4">
+                            <i class="fa-solid fa-floppy-disk me-2"></i>Save Changes
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="col-md-5">
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <h5 class="fw-bold mb-4">
+                        <i class="fa-solid fa-chart-simple me-2 text-primary"></i>Account Summary
+                    </h5>
+                    <div class="d-flex align-items-center justify-content-between py-3 border-bottom">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-3 p-2 me-3" style="background: rgba(79,70,229,0.1);">
+                                <i class="fa-solid fa-box-open text-primary fs-5"></i>
+                            </div>
+                            <span class="fw-semibold">Total Orders</span>
+                        </div>
+                        <span class="fw-bold fs-5 text-primary">{{ order_count }}</span>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between py-3 border-bottom">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-3 p-2 me-3" style="background: rgba(244,63,94,0.1);">
+                                <i class="fa-solid fa-heart text-danger fs-5"></i>
+                            </div>
+                            <span class="fw-semibold">Wishlist Items</span>
+                        </div>
+                        <span class="fw-bold fs-5 text-danger">{{ wishlist_count }}</span>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between py-3">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-3 p-2 me-3" style="background: rgba(6,182,212,0.1);">
+                                <i class="fa-solid fa-cart-shopping text-info fs-5"></i>
+                            </div>
+                            <span class="fw-semibold">Cart Items</span>
+                        </div>
+                        <span class="fw-bold fs-5 text-info">{{ cart_count }}</span>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h5 class="fw-bold mb-3">
+                        <i class="fa-solid fa-link me-2 text-primary"></i>Quick Links
+                    </h5>
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('main.orders_history') }}" class="btn btn-outline-primary rounded-3 text-start">
+                            <i class="fa-solid fa-box-open me-2"></i>View Order History
+                        </a>
+                        <a href="{{ url_for('main.wishlist') }}" class="btn btn-outline-danger rounded-3 text-start">
+                            <i class="fa-solid fa-heart me-2"></i>View Wishlist
+                        </a>
+                        <a href="{{ url_for('main.cart') }}" class="btn btn-outline-secondary rounded-3 text-start">
+                            <i class="fa-solid fa-cart-shopping me-2"></i>View Cart
+                        </a>
+                        {% if current_user.role == 'admin' %}
+                            <a href="{{ url_for('main.admin_dashboard') }}" class="btn btn-outline-dark rounded-3 text-start">
+                                <i class="fa-solid fa-chart-line me-2"></i>Admin Dashboard
+                            </a>
+                        {% endif %}
+                        <a href="{{ url_for('main.logout') }}" class="btn btn-outline-danger rounded-3 text-start mt-2">
+                            <i class="fa-solid fa-right-from-bracket me-2"></i>Log Out
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

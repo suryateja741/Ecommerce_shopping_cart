@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard | GlowCart{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0"><i class="fa-solid fa-chart-line me-2 text-primary"></i>Admin Dashboard</h2>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('main.admin_products') }}" class="btn btn-outline-primary rounded-3">
+            <i class="fa-solid fa-boxes-stacked me-2"></i>Manage Catalog
+        </a>
+        <a href="{{ url_for('main.admin_orders') }}" class="btn btn-outline-secondary rounded-3">
+            <i class="fa-solid fa-dolly me-2"></i>Manage Orders
+        </a>
+    </div>
+</div>
+
+<!-- Statistics Cards Row -->
+<div class="row g-4 mb-5">
+    <div class="col-md-3">
+        <div class="admin-stat-card">
+            <div class="admin-stat-icon"><i class="fa-solid fa-boxes-stacked"></i></div>
+            <div>
+                <h6 class="text-muted small uppercase mb-1">Total Products</h6>
+                <h3 class="fw-bold mb-0">{{ total_products }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="admin-stat-card">
+            <div class="admin-stat-icon" style="color: var(--secondary-color); background-color: rgba(6, 182, 212, 0.1);"><i class="fa-solid fa-truck-fast"></i></div>
+            <div>
+                <h6 class="text-muted small uppercase mb-1">Total Orders</h6>
+                <h3 class="fw-bold mb-0">{{ total_orders }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="admin-stat-card">
+            <div class="admin-stat-icon" style="color: #10b981; background-color: rgba(16, 185, 129, 0.1);"><i class="fa-solid fa-users"></i></div>
+            <div>
+                <h6 class="text-muted small uppercase mb-1">Customers</h6>
+                <h3 class="fw-bold mb-0">{{ total_customers }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="admin-stat-card">
+            <div class="admin-stat-icon" style="color: var(--accent-color); background-color: rgba(244, 63, 94, 0.1);"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+            <div>
+                <h6 class="text-muted small uppercase mb-1">Total Revenue</h6>
+                <h3 class="fw-bold mb-0">${{ "%.2f" | format(total_revenue) }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Detailed Data Rows -->
+<div class="row g-4">
+    <!-- Recent Orders -->
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold mb-0">Recent Orders</h5>
+                <a href="{{ url_for('main.admin_orders') }}" class="small text-decoration-none">View All</a>
+            </div>
+            {% if recent_orders %}
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr class="text-muted small uppercase">
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th class="text-end">Total</th>
+                                <th class="text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in recent_orders %}
+                                <tr>
+                                    <td><b>#{{ order.id }}</b></td>
+                                    <td>{{ order.customer_name }}</td>
+                                    <td class="text-end fw-bold">${{ "%.2f" | format(order.grand_total) }}</td>
+                                    <td class="text-center">
+                                        <span class="badge {% if order.status == 'Delivered' %}bg-success{% elif order.status == 'Cancelled' %}bg-danger{% else %}bg-warning text-dark{% endif %} px-2 py-1 rounded-pill">
+                                            {{ order.status }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted py-3 mb-0 text-center">No orders registered yet.</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Recent Registered Customers -->
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+            <h5 class="fw-bold mb-4">New Customers</h5>
+            {% if recent_users %}
+                <div class="list-group list-group-flush">
+                    {% for user in recent_users %}
+                        <div class="list-group-item border-0 px-0 py-3 d-flex align-items-center">
+                            <div class="bg-light rounded-circle p-2 me-3 text-primary"><i class="fa-regular fa-user fs-5"></i></div>
+                            <div>
+                                <h6 class="fw-bold mb-0">{{ user.username }}</h6>
+                                <span class="text-muted small">{{ user.email }}</span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-muted py-3 mb-0 text-center">No customers registered yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

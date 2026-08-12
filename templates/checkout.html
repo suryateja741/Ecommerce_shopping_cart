@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout | GlowCart{% endblock %}
+
+{% block content %}
+<h2 class="fw-bold mb-4"><i class="fa-solid fa-credit-card me-2 text-primary"></i>Checkout</h2>
+
+<div class="row g-4">
+    <!-- Billing & Shipping Details Form -->
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <h5 class="fw-bold mb-4">Shipping & Billing Address</h5>
+            
+            <form method="POST" action="{{ url_for('main.checkout') }}" class="needs-spinner">
+                {{ form.csrf_token }}
+                
+                <div class="row g-3">
+                    <!-- Full Name -->
+                    <div class="col-md-12">
+                        <label for="{{ form.customer_name.id }}" class="form-label fw-semibold">{{ form.customer_name.label }}</label>
+                        {{ form.customer_name(class="form-control rounded-3 py-2" + (" is-invalid" if form.customer_name.errors else ""), placeholder="John Doe") }}
+                        {% for error in form.customer_name.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Email and Phone -->
+                    <div class="col-md-6">
+                        <label for="{{ form.email.id }}" class="form-label fw-semibold">{{ form.email.label }}</label>
+                        {{ form.email(class="form-control rounded-3 py-2" + (" is-invalid" if form.email.errors else ""), placeholder="john@example.com") }}
+                        {% for error in form.email.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label for="{{ form.phone.id }}" class="form-label fw-semibold">{{ form.phone.label }}</label>
+                        {{ form.phone(class="form-control rounded-3 py-2" + (" is-invalid" if form.phone.errors else ""), placeholder="1234567890") }}
+                        {% for error in form.phone.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Shipping Address -->
+                    <div class="col-md-12">
+                        <label for="{{ form.shipping_address.id }}" class="form-label fw-semibold">{{ form.shipping_address.label }}</label>
+                        {{ form.shipping_address(class="form-control rounded-3 py-2" + (" is-invalid" if form.shipping_address.errors else ""), rows=3, placeholder="123 Main St, Apartment, Suite...") }}
+                        {% for error in form.shipping_address.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Payment Method -->
+                    <div class="col-md-12">
+                        <label for="{{ form.payment_method.id }}" class="form-label fw-semibold">{{ form.payment_method.label }}</label>
+                        {{ form.payment_method(class="form-select rounded-3 py-2" + (" is-invalid" if form.payment_method.errors else "")) }}
+                        {% for error in form.payment_method.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <hr class="my-4">
+                
+                <div class="d-flex justify-content-between align-items-center">
+                    <a href="{{ url_for('main.cart') }}" class="btn btn-outline-primary rounded-3">
+                        <i class="fa-solid fa-arrow-left me-2"></i>Back to Cart
+                    </a>
+                    {{ form.submit(class="btn btn-primary rounded-3 px-4 py-2") }}
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Order Summary Panel -->
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 p-4 sticky-lg-top" style="top: 100px;">
+            <h5 class="fw-bold mb-4">Order Summary</h5>
+            
+            <div class="overflow-y-auto mb-4" style="max-height: 250px;">
+                {% for item in cart_data.cart_items %}
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="rounded-3 overflow-hidden me-3" style="width: 50px; height: 50px; background-color: #f1f5f9; flex-shrink: 0;">
+                            {% if item.image_filename %}
+                                <img src="{{ url_for('main.uploaded_file', filename=item.image_filename) }}" alt="{{ item.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                            {% else %}
+                                <svg width="100%" height="100%" viewBox="0 0 100 100" style="background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);">
+                                    <rect width="100%" height="100%" fill="none"/>
+                                    <circle cx="50" cy="50" r="15" fill="rgba(255, 255, 255, 0.4)"/>
+                                </svg>
+                            {% endif %}
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="fw-bold mb-0 small text-truncate" style="max-width: 200px;">{{ item.name }}</h6>
+                            <span class="text-muted small">{{ item.quantity }} x ${{ "%.2f" | format(item.price) }}</span>
+                        </div>
+                        <span class="fw-bold text-end small">${{ "%.2f" | format(item.total_price) }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+            
+            <hr class="my-3">
+            
+            <div class="d-flex justify-content-between mb-2 text-secondary small">
+                <span>Subtotal</span>
+                <span>${{ "%.2f" | format(cart_data.subtotal) }}</span>
+            </div>
+            
+            {% if cart_data.discount > 0 %}
+                <div class="d-flex justify-content-between mb-2 text-success small">
+                    <span>Discount</span>
+                    <span>-${{ "%.2f" | format(cart_data.discount) }}</span>
+                </div>
+            {% endif %}
+            
+            <div class="d-flex justify-content-between mb-2 text-secondary small">
+                <span>Estimated Tax (8%)</span>
+                <span>${{ "%.2f" | format(cart_data.tax) }}</span>
+            </div>
+            
+            <div class="d-flex justify-content-between mb-2 text-secondary small">
+                <span>Shipping Charges</span>
+                {% if cart_data.shipping == 0 %}
+                    <span class="text-success fw-semibold">FREE</span>
+                {% else %}
+                    <span>${{ "%.2f" | format(cart_data.shipping) }}</span>
+                {% endif %}
+            </div>
+            
+            <hr class="my-3">
+            
+            <div class="d-flex justify-content-between mb-2">
+                <span class="fw-bold">Grand Total</span>
+                <span class="fw-bold text-primary fs-5">${{ "%.2f" | format(cart_data.grand_total) }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

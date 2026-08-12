@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}404 - Page Not Found | GlowCart{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center py-5">
+    <div class="col-md-6 text-center">
+        <h1 class="display-1 fw-bold text-primary mb-3">404</h1>
+        <h2 class="h3 fw-bold mb-3">Oops! Page Not Found</h2>
+        <p class="text-muted mb-4">The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.</p>
+        <div class="d-flex justify-content-center gap-3">
+            <a href="{{ url_for('main.index') }}" class="btn btn-primary px-4 py-2">
+                <i class="fa-solid fa-house me-2"></i>Go to Homepage
+            </a>
+            <button onclick="history.back()" class="btn btn-outline-primary px-4 py-2">
+                <i class="fa-solid fa-arrow-left me-2"></i>Go Back
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}

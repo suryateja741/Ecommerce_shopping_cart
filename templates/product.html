@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }} | GlowCart{% endblock %}
+
+{% block content %}
+<div class="row g-5 align-items-center">
+    <!-- Large Product Image -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden" style="background-color: #f8fafc; min-height: 400px; display: flex; align-items: center; justify-content: center;">
+            {% if product.image_filename %}
+                <img src="{{ url_for('main.uploaded_file', filename=product.image_filename) }}" class="img-fluid w-100" style="object-fit: contain; max-height: 500px;" alt="{{ product.name }}">
+            {% else %}
+                <svg width="100%" height="400" viewBox="0 0 100 100" preserveAspectRatio="none" style="background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);">
+                    <rect width="100%" height="100%" fill="none"/>
+                    <circle cx="50" cy="45" r="18" fill="rgba(255, 255, 255, 0.4)"/>
+                    <path d="M44 38 L50 32 L56 38 Z" fill="rgba(255, 255, 255, 0.6)"/>
+                    <rect x="42" y="45" width="16" height="18" rx="2" fill="rgba(255, 255, 255, 0.6)"/>
+                    <text x="50" y="75" font-family="'Outfit', sans-serif" font-size="5" fill="#64748b" text-anchor="middle" font-weight="600">Premium {{ product.category.name }}</text>
+                </svg>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Product Details Content -->
+    <div class="col-lg-6">
+        <div class="ps-lg-4">
+            <!-- Category and Rating -->
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <span class="badge bg-light text-primary fs-7 rounded-pill px-3 py-2 fw-semibold">{{ product.category.name }}</span>
+                <div class="text-warning">
+                    {% for i in range(5) %}
+                        {% if i < product.rating | int %}
+                            <i class="fa-solid fa-star"></i>
+                        {% else %}
+                            <i class="fa-regular fa-star"></i>
+                        {% endif %}
+                    {% endfor %}
+                    <span class="text-muted ms-1">({{ product.rating }})</span>
+                </div>
+            </div>
+            
+            <!-- Title -->
+            <h1 class="fw-bold mb-3">{{ product.name }}</h1>
+            
+            <!-- Price and Stock -->
+            <div class="d-flex align-items-center gap-4 mb-4">
+                <span class="fs-2 fw-bold text-primary">${{ "%.2f" | format(product.price) }}</span>
+                {% if product.stock > 0 %}
+                    <span class="badge bg-success-subtle text-success badge-custom fs-7">
+                        <i class="fa-solid fa-circle-check me-1"></i> In Stock ({{ product.stock }} available)
+                    </span>
+                {% else %}
+                    <span class="badge bg-danger-subtle text-danger badge-custom fs-7">
+                        <i class="fa-solid fa-circle-xmark me-1"></i> Out of Stock
+                    </span>
+                {% endif %}
+            </div>
+            
+            <!-- Description -->
+            <div class="mb-4">
+                <h6 class="fw-bold text-muted uppercase">Description</h6>
+                <p class="text-secondary leading-relaxed">{{ product.description }}</p>
+            </div>
+            
+            <hr class="my-4">
+            
+            <!-- Purchase Action Form -->
+            {% if product.stock > 0 %}
+                <form action="{{ url_for('main.add_to_cart', product_id=product.id) }}" method="GET" class="needs-spinner">
+                    <div class="row g-3 align-items-center mb-4">
+                        <div class="col-auto">
+                            <label class="form-label fw-bold text-muted mb-0">Quantity:</label>
+                        </div>
+                        <div class="col-auto">
+                            <div class="qty-selector d-flex align-items-center bg-white border rounded-3 p-1">
+                                <button type="button" class="btn btn-sm btn-light qty-btn-minus border-0"><i class="fa-solid fa-minus"></i></button>
+                                <input type="number" class="form-control text-center border-0 qty-input" name="qty" value="1" min="1" max="{{ product.stock }}" style="width: 55px;" readonly>
+                                <button type="button" class="btn btn-sm btn-light qty-btn-plus border-0"><i class="fa-solid fa-plus"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn btn-primary btn-lg flex-grow-1 py-3 rounded-3">
+                            <i class="fa-solid fa-cart-plus me-2"></i>Add to Cart
+                        </button>
+                        
+                        <a href="{{ url_for('main.toggle_wishlist', product_id=product.id) }}" class="btn btn-outline-danger btn-lg px-4 d-flex align-items-center justify-content-center rounded-3" title="Add to Wishlist">
+                            <i class="{% if is_in_wishlist %}fa-solid fa-heart{% else %}fa-regular fa-heart{% endif %}"></i>
+                        </a>
+                    </div>
+                </form>
+            {% else %}
+                <div class="d-grid gap-3">
+                    <button class="btn btn-secondary btn-lg py-3 rounded-3" disabled>
+                        <i class="fa-solid fa-ban me-2"></i>Out of Stock
+                    </button>
+                    <a href="{{ url_for('main.toggle_wishlist', product_id=product.id) }}" class="btn btn-outline-danger btn-lg py-3 rounded-3">
+                        <i class="{% if is_in_wishlist %}fa-solid fa-heart{% else %}fa-regular fa-heart{% endif %} me-2"></i>Add to Wishlist
+                    </a>
+                </div>
+            {% endif %}
+            
+            <div class="mt-4">
+                <a href="{{ url_for('main.index') }}" class="btn btn-link text-decoration-none p-0 text-primary">
+                    <i class="fa-solid fa-arrow-left me-2"></i>Continue Shopping
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

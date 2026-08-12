@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}GlowCart - Premium Shopping{% endblock %}</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <!-- Google Fonts Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+
+    <!-- Loading Spinner Overlay -->
+    <div id="loading-spinner-overlay" class="position-fixed w-100 h-100 top-0 start-0 d-none" style="background: rgba(255,255,255,0.75); z-index: 10000; align-items: center; justify-content: center;">
+        <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div class="flash-messages-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show shadow" role="alert">
+                        {% if category == 'success' %}
+                            <i class="fa-solid fa-circle-check me-2 text-success"></i>
+                        {% elif category == 'danger' or category == 'error' %}
+                            <i class="fa-solid fa-circle-exclamation me-2 text-danger"></i>
+                        {% else %}
+                            <i class="fa-solid fa-circle-info me-2 text-primary"></i>
+                        {% endif %}
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Responsive Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-light glass-nav sticky-top py-3">
+        <div class="container">
+            <a class="navbar-brand fw-bold fs-3 text-primary d-flex align-items-center" href="{{ url_for('main.index') }}">
+                <i class="fa-solid fa-bag-shopping me-2"></i>GlowCart
+            </a>
+            <button class="navbar-brand navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <!-- Search Bar -->
+                <form class="d-flex mx-auto col-lg-5 my-2 my-lg-0" method="GET" action="{{ url_for('main.index') }}">
+                    <div class="input-group">
+                        <input class="form-control border-end-0 bg-light rounded-start-pill px-3" type="search" placeholder="Search products..." aria-label="Search" name="search" value="{{ request.args.get('search', '') }}">
+                        <button class="btn btn-light border border-start-0 bg-light rounded-end-pill text-muted px-3" type="submit">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Navigation Links -->
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item me-3">
+                        <div class="dropdown">
+                            <button class="btn btn-link text-dark text-decoration-none dropdown-toggle" type="button" id="categoriesDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                Categories
+                            </button>
+                            <ul class="dropdown-menu border-0 shadow rounded-3 mt-2" aria-labelledby="categoriesDropdown">
+                                <li><a class="dropdown-item" href="{{ url_for('main.index') }}">All Categories</a></li>
+                                {% for cat in categories %}
+                                    <li><a class="dropdown-item" href="{{ url_for('main.index', category_id=cat.id) }}">{{ cat.name }}</a></li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </li>
+
+                    <li class="nav-item me-3 position-relative">
+                        <a class="nav-link fs-5 text-dark" href="{{ url_for('main.wishlist') }}" title="Wishlist">
+                            <i class="fa-regular fa-heart"></i>
+                            {% if wishlist_count > 0 %}
+                                <span class="badge rounded-pill bg-danger" style="font-size: 0.6rem; position: absolute; top: 0; right: 0;">{{ wishlist_count }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+
+                    <li class="nav-item me-4 position-relative">
+                        <a class="nav-link fs-5 text-dark d-flex align-items-center" href="{{ url_for('main.cart') }}" title="Shopping Cart">
+                            <i class="fa-solid fa-cart-shopping me-1"></i>
+                            {% if cart_count > 0 %}
+                                <span class="cart-badge">{{ cart_count }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+
+                    <!-- User Account / Admin Actions -->
+                    {% if current_user.is_authenticated %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-dark fw-bold d-flex align-items-center" href="#" id="navbarUserDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fa-regular fa-user-circle fs-4 me-1 text-primary"></i> {{ current_user.username }}
+                            </a>
+                        <ul class="dropdown-menu dropdown-menu-end border-0 shadow rounded-3 mt-2" aria-labelledby="navbarUserDropdown">
+                                {% if current_user.role == 'admin' %}
+                                    <li><a class="dropdown-item" href="{{ url_for('main.admin_dashboard') }}"><i class="fa-solid fa-chart-line me-2"></i>Admin Dashboard</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                {% endif %}
+                                <li><a class="dropdown-item" href="{{ url_for('main.profile') }}"><i class="fa-regular fa-user me-2"></i>My Profile</a></li>
+                                <li><a class="dropdown-item" href="{{ url_for('main.orders_history') }}"><i class="fa-solid fa-box-open me-2"></i>My Orders</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="{{ url_for('main.logout') }}"><i class="fa-solid fa-sign-out-alt me-2"></i>Logout</a></li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="btn btn-outline-primary me-2 px-4 py-2" href="{{ url_for('main.login') }}">Login</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-primary px-4 py-2" href="{{ url_for('main.register') }}">Register</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="container my-5">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <h5 class="text-white fw-bold mb-3"><i class="fa-solid fa-bag-shopping me-2"></i>GlowCart</h5>
+                    <p class="small text-muted">Your premier destination for high-quality electronics, fashionable outfits, books, and lifestyle items. Experience safe, seamless shopping today.</p>
+                </div>
+                <div class="col-md-2">
+                    <h6 class="text-white fw-bold mb-3">Links</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="{{ url_for('main.index') }}">Home Catalog</a></li>
+                        <li><a href="{{ url_for('main.cart') }}">Shopping Cart</a></li>
+                        <li><a href="{{ url_for('main.wishlist') }}">Wishlist</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h6 class="text-white fw-bold mb-3">Categories</h6>
+                    <ul class="list-unstyled">
+                        {% for cat in categories %}
+                            <li><a href="{{ url_for('main.index', category_id=cat.id) }}">{{ cat.name }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h6 class="text-white fw-bold mb-3">Help & Support</h6>
+                    <p class="small mb-1"><i class="fa-solid fa-envelope me-2"></i> support@glowcart.com</p>
+                    <p class="small mb-1"><i class="fa-solid fa-phone me-2"></i> +1 (800) 123-4567</p>
+                    <p class="small text-muted mt-3">&copy; 2026 GlowCart Inc. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
